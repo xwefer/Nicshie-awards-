@@ -227,9 +227,7 @@
   </div>
 
   <script>
-    https://nicshie-awards-a30dd-default-rtdb.europe-west1.firebasedatabase.app/:
-    const FIREBASE_DB_URL = 'https://nicshie-awards-a30dd-default-rtdb.europe-west1.firebasedatabase.app/';
-
+    const FIREBASE_DB_URL = 'https://nicshie-awards-a30dd-default-rtdb.europe-west1.firebasedatabase.app';
     const DB_BASE = FIREBASE_DB_URL.replace(/\/+$/, '');
 
     const NOMINATIONS = [
@@ -280,23 +278,15 @@
         .replace(/'/g, '&#39;');
     }
 
-    function ensureConfigured() {
-      if (!DB_BASE.startsWith('https://') || DB_BASE.includes('ВАШ_ПРОЕКТ')) {
-        throw new Error('Вставьте ссылку Firebase в FIREBASE_DB_URL');
-      }
-    }
-
     async function fetchVotes(id) {
-      ensureConfigured();
       const res = await fetch(`${DB_BASE}/votes/${id}.json`);
-      if (!res.ok) throw new Error('Ошибка загрузки');
+      if (!res.ok) throw new Error('Ошибка загрузки (' + res.status + ')');
       const data = await res.json();
       if (!data) return [];
       return Object.values(data).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
     }
 
     async function submitVote(id, author, text) {
-      ensureConfigured();
       const res = await fetch(`${DB_BASE}/votes/${id}.json`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -306,7 +296,7 @@
           createdAt: new Date().toISOString()
         })
       });
-      if (!res.ok) throw new Error('Ошибка сохранения');
+      if (!res.ok) throw new Error('Ошибка сохранения (' + res.status + ')');
       return await res.json();
     }
 
